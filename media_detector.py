@@ -7,16 +7,19 @@ It knows nothing about how the information is displayed.
 
 import asyncio
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PySide6.QtCore import QThread, Signal
 from winrt.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionManager as SessionManager,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus as WindowsStatus,
 )
+from winrt.windows.storage.streams import DataReader
 
 REFRESH_SECONDS = 2
 TIMEOUT_SECONDS = 5
+ARTWORK_TIMEOUT_SECONDS = 2
+MAX_ARTWORK_BYTES = 10 * 1024 * 1024
 
 STATUS_NAMES = {
     WindowsStatus.PLAYING: "Playing",
@@ -33,6 +36,32 @@ class MediaInfo:
     artist: str
     album: str
     status: str
+    # The bytes of an image file. Left out when printing because it is so long.
+    artwork: bytes | None = field(default=None, repr=False)
+
+
+async def read_artwork(thumbnail) -> bytes | None:
+    """Read the album cover that the media app gave to Windows."""
+    with await thumbnail.open_read_async() as stream:
+        if not 0 < stream.size <= MAX_ARTWORK_BYTES:
+            return None
+        with DataReader(stream) as reader:
+            data = bytearray(await reader.load_async(stream.size))
+            reader.read_bytes(data)
+            return bytes(data)
+
+
+async def get_artwork(thumbnail) -> bytes | None:
+    """Return the album cover, or None if it is missing or unreadable."""
+    if thumbnail is None:
+        return None
+    try:
+        return await asyncio.wait_for(
+            read_artwork(thumbnail), ARTWORK_TIMEOUT_SECONDS
+        )
+    except Exception:
+        # Artwork is optional, so a problem here must not hide the song details.
+        return None
 
 
 async def get_current_media() -> MediaInfo | None:
@@ -49,6 +78,7 @@ async def get_current_media() -> MediaInfo | None:
         artist=properties.artist,
         album=properties.album_title,
         status=STATUS_NAMES.get(playback.playback_status, "Unknown"),
+        artwork=await get_artwork(properties.thumbnail),
     )
 
 
