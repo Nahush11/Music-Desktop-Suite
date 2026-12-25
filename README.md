@@ -23,7 +23,6 @@ I live with German weather. It's grey, it's dark at 4 pm, and the winter depress
 
 ![Same screen, lyrics as chat messages](docs/screenshots/live2.jpg)
 
-*(The song in the screenshots is made up. So is the cover.)*
 
 ## Try it
 
