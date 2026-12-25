@@ -8,7 +8,7 @@ A little Windows app that makes my desktop glow along with whatever song is play
 
 Honestly, no big reason. It's a hobby project, fully vibe coded with Claude, and it has nothing to do with robotics.
 
-I live with German weather. It's grey, it's dark at 4 pm, and the winter depression is real. So I ended up making lights and colours for my screen. That's it, nothing much. ☔
+I live with German weather. It's grey, it's dark at 4 pm, and the winter depression is real. So I ended up making lights and colours for my screen. That's it, nothing much. 
 
 ## What it does
 
